@@ -36,6 +36,8 @@ jobs:
           VITE_BASE_PATH: /portfolio/
           VITE_USE_MOCK: 'true'
           SITE_URL: https://jexists.github.io/portfolio
+          VITE_PUBLIC_POSTHOG_PROJECT_TOKEN: ${{ vars.VITE_PUBLIC_POSTHOG_PROJECT_TOKEN }}
+          VITE_PUBLIC_POSTHOG_HOST: ${{ vars.VITE_PUBLIC_POSTHOG_HOST }}
       # SPA 딥링크(/portfolio/project/...) 새로고침 대응: 404 응답으로 index.html 을 내려준다
       - run: cp dist/index.html dist/404.html
       - uses: actions/upload-pages-artifact@v4
