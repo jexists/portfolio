@@ -1,4 +1,5 @@
 import { Link, useSearchParams } from 'react-router';
+import { usePostHog } from '@posthog/react';
 import { Card } from '@/components/ui/Card';
 import { RailButton } from '@/components/ui/RailButton';
 import { TechBadge } from '@/components/ui/TechBadge';
@@ -81,6 +82,7 @@ export const SORTS: Record<ProjectSort, (a: ProjectMeta, b: ProjectMeta) => numb
 export function ProjectsTab({ projects, tag, onClearTag }: ProjectsTabProps) {
   // 구분·더보기는 주소(?group=&limit=)에 둬서 상세에 갔다가 뒤로 와도 그대로 남는다
   const [params, setParams] = useSearchParams();
+  const posthog = usePostHog();
   const groupParam = params.get('group');
   const group: Category | 'all' = groupParam && groupParam in CATEGORY_LABEL ? (groupParam as Category) : 'all';
   // 구글 검색결과처럼 처음 PAGE_SIZE 개만 보이고 더보기를 누를 때마다 PAGE_SIZE 개씩 늘린다
@@ -114,13 +116,31 @@ export function ProjectsTab({ projects, tag, onClearTag }: ProjectsTabProps) {
     .filter((project) => group === 'all' || project.category === group)
     .filter((project) => !tag || project.tags.includes(tag));
 
+  function changeSort(next: ProjectSort) {
+    if (next === sort) return;
+    posthog.capture('project_sort_changed', { sort: next });
+    update({ sort: next });
+  }
+
+  function changeGroup(next: Category | 'all') {
+    if (next === group) return;
+    posthog.capture('project_category_filtered', { category: next });
+    update({ group: next });
+  }
+
+  function loadMore() {
+    const nextLimit = limit + PAGE_SIZE;
+    posthog.capture('projects_expanded', { displayed_count: Math.min(nextLimit, visible.length) });
+    update({ limit: nextLimit });
+  }
+
   return (
     <Card
       title="프로젝트"
       action={
         <div className={styles.sortToggle} role="group" aria-label="프로젝트 정렬">
           {(Object.keys(SORT_LABEL) as ProjectSort[]).map((value) => (
-            <button key={value} type="button" aria-pressed={sort === value} onClick={() => update({ sort: value })}>
+            <button key={value} type="button" aria-pressed={sort === value} onClick={() => changeSort(value)}>
               {SORT_LABEL[value]}
             </button>
           ))}
@@ -129,7 +149,7 @@ export function ProjectsTab({ projects, tag, onClearTag }: ProjectsTabProps) {
     >
       <div className={styles.filters} role="group" aria-label="프로젝트 구분">
         {(['all', ...groups] as const).map((value) => (
-          <button key={value} className={styles.chip} type="button" aria-pressed={group === value} onClick={() => update({ group: value })}>
+          <button key={value} className={styles.chip} type="button" aria-pressed={group === value} onClick={() => changeGroup(value)}>
             {value === 'all' ? '전체' : CATEGORY_LABEL[value]}
           </button>
         ))}
@@ -187,7 +207,7 @@ export function ProjectsTab({ projects, tag, onClearTag }: ProjectsTabProps) {
         <p className={styles.empty}>해당하는 프로젝트가 없습니다</p>
       )}
       {visible.length > limit ? (
-        <button className={styles.moreButton} type="button" onClick={() => update({ limit: limit + PAGE_SIZE })}>
+        <button className={styles.moreButton} type="button" onClick={loadMore}>
           더보기
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="m6 9 6 6 6-6" />

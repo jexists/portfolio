@@ -1,6 +1,7 @@
 import { useCallback, useEffect } from 'react';
 import type { CSSProperties, MouseEvent } from 'react';
 import { useNavigate } from 'react-router';
+import { usePostHog } from '@posthog/react';
 import { projectsApi } from '@/features/projects';
 import { IntroHeader } from '@/features/intro/components/IntroHeader';
 import { IntroShortcuts } from '@/features/intro/components/IntroShortcuts';
@@ -27,6 +28,7 @@ function isSkipKey(event: KeyboardEvent): boolean {
 
 export function IntroPage({ onComplete }: IntroProps) {
   const navigate = useNavigate();
+  const posthog = usePostHog();
   const complete = useCallback(() => {
     if (onComplete) {
       onComplete();
@@ -52,6 +54,9 @@ export function IntroPage({ onComplete }: IntroProps) {
       const project = publishedProjects[Math.floor(Math.random() * publishedProjects.length)];
 
       if (project) {
+        posthog.capture('intro_lucky_project_opened', {
+          project_slug: project.slug,
+        });
         navigate(`/project/${project.slug}`);
         return;
       }

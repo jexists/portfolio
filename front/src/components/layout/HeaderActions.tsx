@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { SyntheticEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
+import { usePostHog } from '@posthog/react';
 import { useAuth } from '@/features/auth';
 import { LinkIcon, useProfile } from '@/features/profile';
 import styles from './HeaderActions.module.scss';
@@ -17,6 +18,7 @@ const PROVIDER_LABEL = {
 
 export function HeaderActions({ stopProfileClickPropagation = false }: HeaderActionsProps) {
   const { user, isAdmin, signOut } = useAuth();
+  const posthog = usePostHog();
   const location = useLocation();
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -56,6 +58,7 @@ export function HeaderActions({ stopProfileClickPropagation = false }: HeaderAct
   }
 
   async function handleSignOut() {
+    posthog.capture('user_signed_out');
     await signOut();
     setMenuOpen(false);
   }

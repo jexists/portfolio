@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router';
+import { usePostHog } from '@posthog/react';
 import { HeaderActions } from './HeaderActions';
 import { Logo } from './Logo';
 import styles from './SearchHeader.module.scss';
@@ -13,6 +14,7 @@ interface SearchHeaderProps {
 
 export function SearchHeader({ tabs, query = '정주애 포트폴리오' }: SearchHeaderProps) {
   const navigate = useNavigate();
+  const posthog = usePostHog();
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
@@ -25,7 +27,8 @@ export function SearchHeader({ tabs, query = '정주애 포트폴리오' }: Sear
 
   async function shareCurrentPage() {
     try {
-      await window.navigator.clipboard?.writeText(window.location.href);
+      await window.navigator.clipboard.writeText(window.location.href);
+      posthog.capture('page_shared');
       setCopied(true);
     } catch {
       // Clipboard failures should not interrupt browsing.

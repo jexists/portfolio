@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
+import { usePostHog } from '@posthog/react';
 import { authService } from '../api/auth.api';
 import type { AuthProviderName, AuthService, AuthUser } from '@/features/auth/api/AuthService';
 
@@ -20,6 +21,7 @@ interface AuthProviderProps {
 }
 
 export function AuthProvider({ children, service = authService, initialUser }: AuthProviderProps) {
+  const posthog = usePostHog();
   const hasInitialUser = initialUser !== undefined;
   const [user, setUser] = useState<AuthUser | null>(initialUser ?? null);
   const [loading, setLoading] = useState(!hasInitialUser);
@@ -28,23 +30,35 @@ export function AuthProvider({ children, service = authService, initialUser }: A
     if (hasInitialUser) return;
     let active = true;
     service.getUser().then((currentUser) => {
-      if (active) setUser(currentUser);
+      if (!active) return;
+      setUser(currentUser);
+      if (currentUser) {
+        posthog.identify(currentUser.id, {
+          name: currentUser.name,
+          auth_provider: currentUser.provider,
+        });
+      }
     }).finally(() => {
       if (active) setLoading(false);
     });
     return () => { active = false; };
-  }, [hasInitialUser, service]);
+  }, [hasInitialUser, posthog, service]);
 
   const signIn = useCallback(async (provider: AuthProviderName) => {
     const signedInUser = await service.signIn(provider);
+    posthog.identify(signedInUser.id, {
+      name: signedInUser.name,
+      auth_provider: signedInUser.provider,
+    });
     setUser(signedInUser);
     return signedInUser;
-  }, [service]);
+  }, [posthog, service]);
 
   const signOut = useCallback(async () => {
     await service.signOut();
+    posthog.reset();
     setUser(null);
-  }, [service]);
+  }, [posthog, service]);
 
   const value = useMemo<AuthContextValue>(() => ({
     user,
