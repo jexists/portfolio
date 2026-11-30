@@ -1,5 +1,6 @@
 import { useEffect, useId, useState } from 'react';
 import { Link } from 'react-router';
+import { usePostHog } from '@posthog/react';
 import { siGithub, siGmail, siTistory } from 'simple-icons';
 import { Card } from '@/components/ui/Card';
 import type { Profile, Strength } from '@/features/profile/types/profile.types';
@@ -16,6 +17,7 @@ export interface ProfileFactRow {
 
 function useCopy(text: string) {
   const [copied, setCopied] = useState(false);
+  const posthog = usePostHog();
 
   useEffect(() => {
     if (!copied) return;
@@ -25,7 +27,8 @@ function useCopy(text: string) {
 
   async function copy() {
     try {
-      await window.navigator.clipboard?.writeText(text);
+      await window.navigator.clipboard.writeText(text);
+      posthog.capture('contact_detail_copied');
       setCopied(true);
     } catch {
       // 복사에 실패해도 탐색은 계속한다.
