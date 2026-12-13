@@ -16,6 +16,13 @@
   scroll-snap-align: start;
 }
 
+/* 프로젝트 탭 대표 프로젝트: 3칸씩, 좁은 화면은 2칸 */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(var(--space-0), 1fr));
+  gap: var(--space-3);
+}
+
 .filters {
   display: flex;
   flex-wrap: wrap;
@@ -253,6 +260,10 @@
 @media (max-width: 48rem) {
   .rail {
     grid-auto-columns: var(--search-tile-column-narrow);
+  }
+
+  .grid {
+    grid-template-columns: repeat(2, minmax(var(--space-0), 1fr));
   }
 }
 

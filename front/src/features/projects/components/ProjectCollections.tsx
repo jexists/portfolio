@@ -16,11 +16,23 @@ const SearchIcon = () => (
   </svg>
 );
 
-/** 전체 탭: 대표 프로젝트 가로 썸네일 목록 */
-export function FeaturedRail({ projects }: { projects: ProjectMeta[] }) {
+/** 대표 프로젝트: 전체 탭은 가로 썸네일 목록 (더보기 → 프로젝트 탭), 프로젝트 탭은 grid 로 3칸씩 펼친다 */
+export function FeaturedRail({ projects, grid = false }: { projects: ProjectMeta[]; grid?: boolean }) {
   const { ref: railRef, edge, update: updateEdge, scroll: scrollRail } = useRail([projects]);
 
   if (!projects.length) return null;
+
+  if (grid) {
+    return (
+      <Card title="대표 프로젝트">
+        <div className={styles.grid}>
+          {projects.map((project) => (
+            <ProjectCard key={project.slug} project={project} />
+          ))}
+        </div>
+      </Card>
+    );
+  }
 
   return (
     <Card title="대표 프로젝트" moreTo="/search?tab=projects">
@@ -136,7 +148,7 @@ export function ProjectsTab({ projects, tag, onClearTag }: ProjectsTabProps) {
 
   return (
     <Card
-      title="프로젝트"
+      title="전체 프로젝트"
       action={
         <div className={styles.sortToggle} role="group" aria-label="프로젝트 정렬">
           {(Object.keys(SORT_LABEL) as ProjectSort[]).map((value) => (

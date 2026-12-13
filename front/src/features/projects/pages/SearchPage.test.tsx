@@ -63,7 +63,7 @@ describe('Search page (MSW mockup)', () => {
     const user = userEvent.setup();
     renderSearch('/search?tab=projects');
 
-    const all = await screen.findByRole('region', { name: '프로젝트' });
+    const all = await screen.findByRole('region', { name: '전체 프로젝트' });
     expect(within(all).getAllByRole('heading', { level: 3 })[0]).toHaveTextContent('SalesLuv');
     await user.click(within(all).getByRole('button', { name: '최신순' }));
     expect(within(all).getAllByRole('heading', { level: 3 })[0]).toHaveTextContent('흙의 온도');
@@ -75,10 +75,24 @@ describe('Search page (MSW mockup)', () => {
     expect(within(all).queryByRole('link', { name: /흙의 온도/ })).not.toBeInTheDocument();
   });
 
+  it('shows the six featured projects as a grid above the full list', async () => {
+    renderSearch('/search?tab=projects');
+
+    const grid = await screen.findByRole('region', { name: '대표 프로젝트' });
+    expect(within(grid).getAllByTestId('project-card')).toHaveLength(6);
+    expect(within(grid).getByRole('link', { name: /튜브어때/ })).toBeInTheDocument();
+    expect(within(grid).getByRole('link', { name: /plog/ })).toBeInTheDocument();
+    expect(within(grid).queryByRole('link', { name: '대표 프로젝트 더보기' })).not.toBeInTheDocument();
+    // 아래 목록은 대표까지 모두 보여 준다
+    const list = screen.getByRole('region', { name: '전체 프로젝트' });
+    expect(within(list).getByRole('link', { name: /한빛수학/ })).toBeInTheDocument();
+  });
+
   it('opens the projects list filtered by ?tag=', async () => {
     renderSearch('/search?tag=Kotlin');
 
-    const all = await screen.findByRole('region', { name: '프로젝트' });
+    const all = await screen.findByRole('region', { name: '전체 프로젝트' });
+    expect(screen.queryByRole('region', { name: '대표 프로젝트' })).not.toBeInTheDocument();
     expect(within(all).getAllByRole('listitem')).toHaveLength(2);
     expect(within(all).getByRole('button', { name: 'Kotlin 필터 해제' })).toBeInTheDocument();
   });
