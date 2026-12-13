@@ -93,7 +93,7 @@ export function SearchPage() {
             {tab === 'certs' ? <CredentialsSection credentials={credentials} /> : null}
             {tab === 'projects' ? (
               <>
-                {tag ? null : <FeaturedRail projects={featured} more={false} />}
+                {tag ? null : <FeaturedRail projects={featured} grid />}
                 <ProjectsTab key={tag ?? ''} projects={projects} tag={tag} onClearTag={clearTag} />
               </>
             ) : null}
