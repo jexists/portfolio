@@ -755,7 +755,7 @@
     "title": "튜브어때",
     "subtitle": "유튜브 채널 이탈 예측과 광고 추천",
     "categoryId": "skn30",
-    "featured": false,
+    "featured": true,
     "recommend": 180,
     "course": "SK네트웍스 Family AI 캠프 30기 · 2차 프로젝트",
     "period": {
@@ -920,7 +920,7 @@
     "title": "plog",
     "subtitle": "사진으로 블로그 초안 쓰기",
     "categoryId": "vibe-coding",
-    "featured": false,
+    "featured": true,
     "recommend": 110,
     "period": {
       "start": "2026.03.06",
