@@ -75,10 +75,19 @@ describe('Search page (MSW mockup)', () => {
     expect(within(all).queryByRole('link', { name: /흙의 온도/ })).not.toBeInTheDocument();
   });
 
+  it('shows the featured rail above the projects list, without the more link', async () => {
+    renderSearch('/search?tab=projects');
+
+    const rail = await screen.findByRole('region', { name: '대표 프로젝트' });
+    expect(within(rail).getAllByTestId('project-card').length).toBeGreaterThan(1);
+    expect(within(rail).queryByRole('link', { name: '대표 프로젝트 더보기' })).not.toBeInTheDocument();
+  });
+
   it('opens the projects list filtered by ?tag=', async () => {
     renderSearch('/search?tag=Kotlin');
 
     const all = await screen.findByRole('region', { name: '프로젝트' });
+    expect(screen.queryByRole('region', { name: '대표 프로젝트' })).not.toBeInTheDocument();
     expect(within(all).getAllByRole('listitem')).toHaveLength(2);
     expect(within(all).getByRole('button', { name: 'Kotlin 필터 해제' })).toBeInTheDocument();
   });

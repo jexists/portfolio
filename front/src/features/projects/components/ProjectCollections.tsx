@@ -16,14 +16,14 @@ const SearchIcon = () => (
   </svg>
 );
 
-/** 전체 탭: 대표 프로젝트 가로 썸네일 목록 */
-export function FeaturedRail({ projects }: { projects: ProjectMeta[] }) {
+/** 대표 프로젝트 가로 썸네일 목록 (전체 탭, 프로젝트 탭 맨 위). 프로젝트 탭에서는 more=false 로 더보기 화살표를 뺀다 */
+export function FeaturedRail({ projects, more = true }: { projects: ProjectMeta[]; more?: boolean }) {
   const { ref: railRef, edge, update: updateEdge, scroll: scrollRail } = useRail([projects]);
 
   if (!projects.length) return null;
 
   return (
-    <Card title="대표 프로젝트" moreTo="/search?tab=projects">
+    <Card title="대표 프로젝트" moreTo={more ? '/search?tab=projects' : undefined}>
       <div className={styles.carousel}>
         <div className={styles.rail} ref={railRef} onScroll={updateEdge} data-testid="featured-rail">
           {projects.map((project) => (

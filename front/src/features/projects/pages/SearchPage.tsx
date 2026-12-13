@@ -91,7 +91,12 @@ export function SearchPage() {
             ) : null}
             {tab === 'education' ? <EducationSection educations={educations} projects={projects} /> : null}
             {tab === 'certs' ? <CredentialsSection credentials={credentials} /> : null}
-            {tab === 'projects' ? <ProjectsTab key={tag ?? ''} projects={projects} tag={tag} onClearTag={clearTag} /> : null}
+            {tab === 'projects' ? (
+              <>
+                {tag ? null : <FeaturedRail projects={featured} more={false} />}
+                <ProjectsTab key={tag ?? ''} projects={projects} tag={tag} onClearTag={clearTag} />
+              </>
+            ) : null}
           </div>
           {/* 이력서·경력기술서는 문서만 보여 준다 */}
           {tab === 'resume' || tab === 'careerdoc' ? null : (
